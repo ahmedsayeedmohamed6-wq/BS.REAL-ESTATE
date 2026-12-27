@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BS | BOOHMED SAYED — Real Estate CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #090a0c;
+      --surface: #12151a;
+      --surface-2: #181c23;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.62);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Tahoma, sans-serif;
+      min-height: 100vh; overflow-x: hidden;
+    }
+
+    /* Intro (~5.6s, NO skip button) */
+    #intro {
+      position: fixed; inset: 0; background: #000; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+    }
+    #intro.zoom-out { transform: scale(1.18); opacity: 0; pointer-events: none; }
+    #intro.hidden { display: none; }
+    .mono-wrap { display: flex; align-items: center; justify-content: center; gap: 20px; height: 130px; direction: ltr; }
+    .letter-b, .letter-s {
+      font-size: clamp(86px, 16vw, 118px); font-weight: 800; letter-spacing: -0.05em; color: #fff; line-height: 1; user-select: none;
+    }
+    .letter-b { animation: dropB 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .letter-s { animation: riseS 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes dropB { from { transform: translateY(-165px); } to { transform: translateY(0); } }
+    @keyframes riseS { from { transform: translateY(165px); } to { transform: translateY(0); } }
+    .brand-lines { margin-top: 16px; text-align: center; direction: ltr; }
+    .brand-row { display: flex; justify-content: center; gap: 12px; overflow: hidden; }
+    .slide-lr { display: inline-block; opacity: 0; transform: translateX(-48px); animation: slideInLR 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .d1 { animation-delay: 1.3s; font-size: clamp(18px, 4vw, 24px); font-weight: 800; letter-spacing: 0.16em; }
+    .d2 { animation-delay: 1.65s; font-size: clamp(18px, 4vw, 24px); font-weight: 800; letter-spacing: 0.16em; }
+    .d3 { animation-delay: 2.15s; font-size: 12.5px; color: var(--muted); letter-spacing: 0.32em; margin-top: 7px; }
+    @keyframes slideInLR { to { opacity: 1; transform: translateX(0); } }
+
+    /* Borderless Lock Screen */
+    #lock-screen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(30, 34, 42, 0.85), rgba(0, 0, 0, 0.96));
+      backdrop-filter: blur(26px); z-index: 9000;
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px;
+    }
+    #lock-screen.active { display: flex; }
+    .lock-user { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.62); letter-spacing: 0.08em; }
+    .lock-input {
+      width: min(260px, 100%); background: transparent; border: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.3); color: #fff;
+      padding: 12px 10px; text-align: center; font-size: 18px; letter-spacing: 0.24em; outline: none;
+    }
+    .lock-input:focus { border-bottom-color: #fff; }
+    .lock-status { font-size: 12px; color: rgba(255,255,255,0.65); min-height: 18px; }
+
+    /* Surfaces & Controls */
+    .crm-card {
+      position: relative; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; overflow: hidden;
+    }
+    .crm-card > * { position: relative; z-index: 2; }
+    .watermark::after {
+      content: "BOOHMED SAYED • REAL ESTATE";
+      position: absolute; inset: -30%; display: grid; place-items: center;
+      transform: rotate(-24deg); font-size: 20px; font-weight: 800; letter-spacing: 0.24em;
+      color: rgba(255,255,255,0.038); pointer-events: none; user-select: none; z-index: 1; white-space: nowrap;
+    }
+    .crm-input, .crm-select, .crm-textarea {
+      width: 100%; background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 12px; font-size: 13.5px; outline: none;
+    }
+    .crm-input:focus, .crm-select:focus, .crm-textarea:focus { border-color: rgba(255,255,255,0.6); }
+    .btn-primary {
+      background: #fff; color: #000; border: 1px solid #fff; border-radius: 13px;
+      padding: 10px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeUp 0.22s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bottom-dock {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: min(980px, calc(100% - 16px)); background: rgba(18,21,26,0.92);
+      backdrop-filter: blur(22px); border: 1px solid var(--border-strong); border-radius: 24px;
+      padding: 6px; display: flex; gap: 4px; z-index: 8000; overflow-x: auto; scrollbar-width: none;
+    }
+    .bottom-dock::-webkit-scrollbar { display: none; }
+    .dock-btn {
+      flex: 1 0 auto; min-width: 72px; background: transparent; color: var(--muted);
+      border: 0; border-radius: 18px; padding: 8px 10px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .dock-btn.active { background: #fff; color: #000; font-weight: 800; }
+
+    #toast {
+      position: fixed; bottom: 92px; inset-inline-start: 18px; background: #181c23; color: #fff;
+      border: 1px solid rgba(255,255,255,0.35); border-radius: 12px; padding: 10px 15px; font-size: 13px;
+      z-index: 9500; opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(10px);
+      z-index: 8600; display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.active { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. INTRO -->
+  <div id="intro" aria-hidden="true">
+    <div class="mono-wrap">
+      <div class="letter-b">B</div>
+      <div class="letter-s">S</div>
+    </div>
+    <div class="brand-lines">
+      <div class="brand-row">
+        <span class="slide-lr d1">BOOHMED</span>
+        <span class="slide-lr d2">SAYED</span>
+      </div>
+      <div class="slide-lr d3">REAL ESTATE</div>
+    </div>
+  </div>
+
+  <!-- 2. LOCK SCREEN -->
+  <div id="lock-screen" aria-label="Lock Screen">
+    <div class="lock-user">Ahmed Sayed</div>
+    <input id="pass-input" class="lock-input" type="password" inputmode="numeric" autocomplete="off" aria-label="Password" />
+    <div id="lock-status" class="lock-status"></div>
+  </div>
+
+  <!-- 3. APP -->
+  <div id="app" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-28">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white text-black font-black flex items-center justify-center text-sm">BS</div>
+        <div>
+          <div class="font-extrabold tracking-[0.14em] text-sm sm:text-base">BOOHMED SAYED</div>
+          <div id="header-subtitle" class="text-xs text-white/55">Real Estate CRM • لوحة المبيعات ومذاكرة المشاريع</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="header-sync-dot" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-white/70">● Local</span>
+        <div class="flex items-center rounded-xl bg-[#181c23] border border-white/15 p-0.5">
+          <button id="lang-ar-btn" type="button" class="px-2.5 py-1.5 rounded-[10px] text-xs font-bold">عربي</button>
+          <button id="lang-en-btn" type="button" class="px-2.5 py-1.5 rounded-[10px] text-xs font-bold">EN</button>
+        </div>
+        <button id="open-targets-btn" class="btn-ghost text-xs px-3 py-2" type="button">تعديل التارجت الأسبوعي</button>
+        <button id="lock-btn" class="btn-ghost text-xs px-3 py-2" type="button">قفل الشاشة</button>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section id="sec-overview" class="section active">
+      <div class="crm-card watermark mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-5" id="entry-watermark-rings"></div>
+        <div id="color-legend" class="text-[11px] text-white/55 leading-relaxed"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-5" id="kpi-rings-grid"></div>
+      <div class="crm-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 id="chart-title" class="text-base font-bold">الرسم البياني لنشاط الشغل الأسبوعي</h2>
+          <div id="chart-summary-arrows" class="text-xs font-bold flex flex-wrap gap-3"></div>
+        </div>
+        <div id="activity-chart-wrap" class="w-full overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section id="sec-clients" class="section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="crm-card lg:col-span-5 space-y-2.5">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-base font-bold" id="client-form-title">إضافة عميل جديد</h2>
+            <button id="cancel-edit-btn" type="button" class="hidden text-xs text-white/60 hover:text-white">إلغاء التعديل</button>
+          </div>
+          <input id="c-name" class="crm-input" placeholder="الاسم الكامل *" />
+          <input id="c-phone" class="crm-input" inputmode="tel" placeholder="رقم التليفون (مثال: 010xxxxxxxx)" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="c-current" class="crm-input" placeholder="السكن الحالي" />
+            <input id="c-desired" class="crm-input" placeholder="عايز يسكن فين؟" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="c-budget" class="crm-input" type="number" placeholder="معاه كام بالأرقام" />
+            <input id="c-source" class="crm-input" placeholder="مصدر العميل" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="c-stage" class="crm-select"></select>
+            <select id="c-followup-status" class="crm-select"></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="c-followup-date" class="crm-input" type="date" />
+            <input id="c-followup-time" class="crm-input" type="time" />
+          </div>
+          <textarea id="c-feedback" class="crm-textarea" rows="3" placeholder="Feedback / إيه اللي العميل قاله في المكالمة؟"></textarea>
+
+          <div id="ai-followup-box" class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/15 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-sky-300">AI Follow-Up — رد وأسئلة نزول الميتينج</span>
+              <span id="ai-detected-tag" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80"></span>
+            </div>
+            <div id="ai-reply-text" class="text-xs text-white/90 leading-relaxed"></div>
+            <div id="ai-objection-q" class="text-xs text-amber-300 leading-relaxed"></div>
+            <div id="ai-closing-q" class="text-xs text-green-300 leading-relaxed"></div>
+            <button id="copy-wa-invite-btn" class="btn-ghost w-full text-xs py-2" type="button">نسخ رسالة واتساب للميتينج</button>
+          </div>
+
+          <button id="save-client-btn" class="btn-primary w-full" type="button">حفظ العميل</button>
+          <button id="check-missing-btn" class="btn-ghost w-full" type="button">وايه اللي ناقص؟</button>
+          <div id="missing-out" class="text-xs text-white/65 leading-relaxed"></div>
+        </div>
+
+        <div class="crm-card lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold">سجل العملاء والـ Pipeline</h2>
+            <span id="clients-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/80"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+            <input id="c-search" class="crm-input" placeholder="بحث بالاسم أو المنطقة أو الرقم..." />
+            <select id="c-filter-stage" class="crm-select"></select>
+            <select id="c-filter-budget" class="crm-select"></select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-start text-xs sm:text-sm">
+              <thead><tr id="clients-thead" class="text-white/50 border-b border-white/10"></tr></thead>
+              <tbody id="clients-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLLOW-UP HUB -->
+    <section id="sec-followup" class="section">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4" id="followup-kpis"></div>
+      <div class="crm-card watermark">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold">مركز المتابعة وحجز الميتينج (Follow-Up Hub)</h2>
+          <select id="fu-filter" class="crm-select w-auto min-w-[180px] text-xs"></select>
+        </div>
+        <div id="followup-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="sec-projects" class="section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="crm-card watermark lg:col-span-4 space-y-2.5">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-base font-bold" id="project-form-title">تسجيل مشروع للمذاكرة</h2>
+            <button id="cancel-proj-edit-btn" type="button" class="hidden text-xs text-white/60 hover:text-white">إلغاء التعديل</button>
+          </div>
+          <input id="p-name" class="crm-input" placeholder="اسم المشروع *" />
+          <input id="p-dev" class="crm-input" placeholder="المطور العقاري *" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="p-acreage" class="crm-input" type="number" step="0.1" placeholder="المساحة بالفدان" />
+            <input id="p-area" class="crm-input" placeholder="اللوكيشن / المنطقة" />
+          </div>
+          <input id="p-units" class="crm-input" placeholder="الوحدات المتاحة" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="p-dp" class="crm-input" placeholder="المقدم % (10%)" />
+            <input id="p-years" class="crm-input" placeholder="سنوات التقسيط (8)" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="p-maint" class="crm-input" placeholder="الصيانة % (8%)" />
+            <input id="p-cashdisc" class="crm-input" placeholder="الكاش ديسكاونت % (35%)" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="p-price" class="crm-input" placeholder="السعر يبدأ من (6.5M)" />
+            <input id="p-delivery" class="crm-input" placeholder="الاستلام (2028)" />
+          </div>
+          <input id="p-updated" class="crm-input" type="date" />
+          <button id="save-project-btn" class="btn-primary w-full" type="button">حفظ المشروع</button>
+        </div>
+        <div class="crm-card watermark lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold">المشاريع المسجلة وبطاقات المذاكرة</h2>
+            <span id="projects-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/80"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+            <input id="p-search" class="crm-input" placeholder="بحث باسم المشروع أو المنطقة..." />
+            <select id="p-filter-dev" class="crm-select"></select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="projects-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE -->
+    <section id="sec-compare" class="section">
+      <div class="crm-card watermark">
+        <h2 class="text-base font-bold mb-3">مقارنة المشاريع جنبًا إلى جنب</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-start text-xs sm:text-sm">
+            <thead>
+              <tr class="text-white/50 border-b border-white/10">
+                <th class="py-2 px-2">المشروع</th>
+                <th class="py-2 px-2">المطور</th>
+                <th class="py-2 px-2">اللوكيشن</th>
+                <th class="py-2 px-2">المقدم / السنوات</th>
+                <th class="py-2 px-2">الكاش ديسكاونت</th>
+                <th class="py-2 px-2">السعر</th>
+                <th class="py-2 px-2">الاستلام</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAM -->
+    <section id="sec-exam" class="section">
+      <div class="crm-card watermark space-y-3">
+        <h2 class="text-base font-bold">امتحان عقلية العميل (Adaptive Exam)</h2>
+        <p id="exam-q" class="text-sm text-white/90"></p>
+        <textarea id="exam-a" class="crm-textarea" placeholder="اكتب ردك وحاول تقفل ميتينج..."></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button id="exam-grade-btn" class="btn-primary" type="button">تقييم الرد</button>
+          <button id="exam-next-btn" class="btn-ghost" type="button">سؤال يركّز على نقطة ضعفي</button>
+        </div>
+        <div id="exam-out" class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/15 text-xs leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- FINANCE -->
+    <section id="sec-finance" class="section">
+      <div class="crm-card watermark space-y-3">
+        <h2 class="text-base font-bold">حاسبة الكاش والأقساط</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="f-price" class="crm-input" type="number" value="6500000" placeholder="سعر الوحدة" />
+          <input id="f-disc" class="crm-input" type="number" value="30" placeholder="خصم الكاش %" />
+          <input id="f-years" class="crm-input" type="number" value="8" placeholder="سنوات التقسيط" />
+        </div>
+        <div id="f-out" class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/15 text-sm space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- SYNC / JSON -->
+    <section id="sec-sync" class="section">
+      <div class="crm-card watermark space-y-3">
+        <h2 class="text-base font-bold">النسخ الاحتياطي JSON وإعدادات Firebase</h2>
+        <div class="flex flex-wrap gap-2">
+          <button id="export-json-btn" class="btn-ghost" type="button">تصدير JSON</button>
+          <label class="btn-ghost cursor-pointer">استيراد JSON <input id="import-json-input" type="file" accept=".json" class="hidden" /></label>
+        </div>
+        <textarea id="fb-config-input" class="crm-textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+        <button id="save-fb-btn" class="btn-primary" type="button">حفظ إعدادات Firebase</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- TARGETS MODAL -->
+  <div id="targets-modal" class="modal-backdrop">
+    <div class="crm-card w-full max-w-md space-y-3">
+      <h3 class="text-base font-bold">تعديل التارجت الأسبوعي</h3>
+      <input id="t-calls" class="crm-input" type="number" placeholder="Calls Target" />
+      <input id="t-meetings" class="crm-input" type="number" placeholder="Meetings Target" />
+      <input id="t-closings" class="crm-input" type="number" placeholder="Closings Target" />
+      <div class="flex gap-2 justify-end">
+        <button id="close-targets-btn" class="btn-ghost" type="button">إلغاء</button>
+        <button id="save-targets-btn" class="btn-primary" type="button">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM DOCK -->
+  <nav class="bottom-dock" aria-label="Navigation">
+    <button class="dock-btn active" data-sec="sec-overview">الرئيسية</button>
+    <button class="dock-btn" data-sec="sec-clients">العملاء</button>
+    <button class="dock-btn" data-sec="sec-followup">Follow-Up</button>
+    <button class="dock-btn" data-sec="sec-projects">المشاريع</button>
+    <button class="dock-btn" data-sec="sec-compare">مقارنة</button>
+    <button class="dock-btn" data-sec="sec-exam">الامتحان</button>
+    <button class="dock-btn" data-sec="sec-finance">الحاسبة</button>
+    <button class="dock-btn" data-sec="sec-sync">Cloud / JSON</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    const PASSCODE = "01021862846";
+    const KEY = "bs_crm_full_v1";
+    const STAGES = ["New Lead", "Contacted", "Meeting Booked", "Negotiation", "Closed Won"];
+    const FU_STATUS = ["Pending", "Called", "No Answer", "Meeting Confirmed"];
+
+    const defaultDB = {
+      lang: "ar",
+      targets: { calls: 35, meetings: 8, closings: 2 },
+      clients: [],
+      projects: [],
+      weakness: "pricing",
+      fbConfig: ""
+    };
+
+    let db = loadDB();
+    let editClientId = null;
+    let editProjId = null;
+
+    function loadDB() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
+        return {
+          ...defaultDB,
+          ...parsed,
+          targets: { ...defaultDB.targets, ...(parsed.targets || {}) },
+          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+          projects: Array.isArray(parsed.projects) ? parsed.projects : []
+        };
+      } catch {
+        return {
+          ...defaultDB,
+          targets: { ...defaultDB.targets },
+          clients: [],
+          projects: []
+        };
+      }
+    }
+    function saveDB() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      renderAll();
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // Intro (~5.6s) -> Auto-unlock Lock Screen
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        const intro = document.getElementById("intro");
+        intro.classList.add("zoom-out");
+        setTimeout(() => {
+          intro.classList.add("hidden");
+          if (sessionStorage.getItem("bs_auth") !== "1") {
+            document.getElementById("lock-screen").classList.add("active");
+            document.getElementById("pass-input").focus();
+          } else {
+            document.getElementById("app").classList.remove("hidden");
+          }
+        }, 850);
+      }, 4700);
+
+      bindEvents();
+      applyLang();
+      populateSelects();
+      renderAll();
+      calcFinance();
+      nextExam();
+    });
+
+    function bindEvents() {
+      const passInput = document.getElementById("pass-input");
+      passInput.addEventListener("input", () => {
+        if (passInput.value.trim() === PASSCODE) {
+          sessionStorage.setItem("bs_auth", "1");
+          document.getElementById("lock-screen").classList.remove("active");
+          document.getElementById("app").classList.remove("hidden");
+          passInput.value = "";
+        } else if (passInput.value.length >= PASSCODE.length) {
+          document.getElementById("lock-status").textContent = "رمز غير صحيح";
+        }
+      });
+
+      document.getElementById("lock-btn").onclick = () => {
+        sessionStorage.removeItem("bs_auth");
+        document.getElementById("app").classList.add("hidden");
+        document.getElementById("lock-screen").classList.add("active");
+      };
+
+      document.getElementById("lang-ar-btn").onclick = () => { db.lang = "ar"; saveDB(); applyLang(); };
+      document.getElementById("lang-en-btn").onclick = () => { db.lang = "en"; saveDB(); applyLang(); };
+
+      document.querySelectorAll(".dock-btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+          document.getElementById(btn.dataset.sec).classList.add("active");
+        };
+      });
+
+      // Targets modal
+      document.getElementById("open-targets-btn").onclick = () => {
+        document.getElementById("t-calls").value = db.targets.calls;
+        document.getElementById("t-meetings").value = db.targets.meetings;
+        document.getElementById("t-closings").value = db.targets.closings;
+        document.getElementById("targets-modal").classList.add("active");
+      };
+      document.getElementById("close-targets-btn").onclick = () => document.getElementById("targets-modal").classList.remove("active");
+      document.getElementById("save-targets-btn").onclick = () => {
+        db.targets = {
+          calls: +document.getElementById("t-calls").value || 35,
+          meetings: +document.getElementById("t-meetings").value || 8,
+          closings: +document.getElementById("t-closings").value || 2
+        };
+        saveDB();
+        document.getElementById("targets-modal").classList.remove("active");
+        toast("تم تحديث التارجت");
+      };
+
+      // Clients & AI
+      document.getElementById("c-feedback").addEventListener("input", renderLiveAI);
+      document.getElementById("copy-wa-invite-btn").onclick = copyWhatsAppInvite;
+      document.getElementById("save-client-btn").onclick = saveClient;
+      document.getElementById("cancel-edit-btn").onclick = () => {
+        editClientId = null;
+        document.getElementById("client-form-title").textContent = "إضافة عميل جديد";
+        document.getElementById("cancel-edit-btn").classList.add("hidden");
+        ["c-name","c-phone","c-current","c-desired","c-budget","c-source","c-followup-date","c-followup-time","c-feedback"].forEach(id => document.getElementById(id).value = "");
+        renderLiveAI();
+      };
+      document.getElementById("check-missing-btn").onclick = checkMissing;
+      ["c-search", "c-filter-stage", "c-filter-budget"].forEach(id => document.getElementById(id).addEventListener("input", renderClients));
+
+      // Projects
+      document.getElementById("save-project-btn").onclick = saveProject;
+      document.getElementById("cancel-proj-edit-btn").onclick = () => {
+        editProjId = null;
+        document.getElementById("project-form-title").textContent = "تسجيل مشروع للمذاكرة";
+        document.getElementById("cancel-proj-edit-btn").classList.add("hidden");
+        ["p-name","p-dev","p-acreage","p-area","p-units","p-dp","p-years","p-maint","p-cashdisc","p-price","p-delivery","p-updated"].forEach(id => document.getElementById(id).value = "");
+      };
+      ["p-search", "p-filter-dev"].forEach(id => document.getElementById(id).addEventListener("input", renderProjects));
+
+      // Exam & Finance & Sync
+      document.getElementById("exam-grade-btn").onclick = gradeExam;
+      document.getElementById("exam-next-btn").onclick = nextExam;
+      ["f-price", "f-disc", "f-years"].forEach(id => document.getElementById(id).addEventListener("input", calcFinance));
+      document.getElementById("export-json-btn").onclick = exportJSON;
+      document.getElementById("import-json-input").addEventListener("change", importJSON);
+      document.getElementById("save-fb-btn").onclick = () => {
+        db.fbConfig = document.getElementById("fb-config-input").value.trim();
+        saveDB();
+        toast("تم حفظ إعدادات Firebase");
+      };
+    }
+
+    function applyLang() {
+      const isAr = db.lang === "ar";
+      document.documentElement.lang = isAr ? "ar" : "en";
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+      document.getElementById("lang-ar-btn").className = isAr ? "px-2.5 py-1.5 rounded-[10px] text-xs font-bold bg-white text-black" : "px-2.5 py-1.5 rounded-[10px] text-xs font-bold text-white/60";
+      document.getElementById("lang-en-btn").className = !isAr ? "px-2.5 py-1.5 rounded-[10px] text-xs font-bold bg-white text-black" : "px-2.5 py-1.5 rounded-[10px] text-xs font-bold text-white/60";
+    }
+
+    function populateSelects() {
+      document.getElementById("c-stage").innerHTML = STAGES.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("c-followup-status").innerHTML = FU_STATUS.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("c-filter-stage").innerHTML = `<option value="">كل المراحل</option>` + STAGES.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("c-filter-budget").innerHTML = `
+        <option value="">كل الميزانيات</option>
+        <option value="under5">أقل من 5M</option>
+        <option value="5to10">5M - 10M</option>
+        <option value="over10">أكبر من 10M</option>
+      `;
+      document.getElementById("fu-filter").innerHTML = `
+        <option value="all">الكل</option>
+        <option value="overdue">متأخرين</option>
+        <option value="today">النهاردة</option>
+        <option value="confirmed">ميتينج مؤكد</option>
+      `;
+    }
+
+    function analyzeFeedback(text = "") {
+      const t = text.toLowerCase();
+      if (!text.trim()) {
+        return { tag: "Waiting", reply: "اكتب الفيدباك بتاع العميل عشان يطلعلك رد فوري.", objQ: "", closeQ: "", wa: "" };
+      }
+      if (t.includes("سعر") || t.includes("قسط") || t.includes("غالي") || t.includes("price")) {
+        return {
+          tag: "Price / Installment",
+          reply: "طبيعي يقول غالي في التليفون؛ متدافعش عن السعر، اربط القيمة بالسيولة.",
+          objQ: "سؤال كسر الاعتراض: لو ظبطنا قسط يريحك شهريًا، إيه أكتر حاجة تحب تتأكد منها بنفسك؟",
+          closeQ: "قفل الميتينج: نعدي 20 دقيقة نشوف الوحدات المتاحة على أرض الواقع، يناسبك الخميس ولا السبت؟",
+          wa: "أهلاً بحضرتك، بخصوص كلامنا عن القسط: لو ظبطنا خطة تناسب السيولة، نعدي 20 دقيقة نشوف الوحدات المتاحة الخميس ولا السبت؟"
+        };
+      }
+      if (t.includes("مرات") || t.includes("أسرة") || t.includes("عيلة") || t.includes("family")) {
+        return {
+          tag: "Family Approval",
+          reply: "ده مؤشر كويس إنه مهتم، بس محتاج صورة واضحة يشرحها للبيت.",
+          objQ: "سؤال كسر الاعتراض: إيه أكتر نقطة تتوقع الأسرة تسأل عنها: اللوكيشن ولا المساحة؟",
+          closeQ: "قفل الميتينج: الأسهل ناخد لفة سريعة سوا عشان الصورة تبقى كاملة، أنهي وقت أنسب ليكم؟",
+          wa: "أهلاً بحضرتك، عشان الصورة تبقى كاملة قدام الأسرة، نرتب زيارة سريعة تشوفوا فيها اللوكيشن والمساحات بنفسكم؟"
+        };
+      }
+      return {
+        tag: "Discovery",
+        reply: "العميل لسه بيستكشف؛ حوّل المكالمة لزيارة منخفضة الالتزام.",
+        objQ: "سؤال كسر الاعتراض: بعيدًا عن الورق، إيه العامل اللي لو شفته بعينك يطمنك؟",
+        closeQ: "قفل الميتينج: نعمل ميتينج سريع على الماستر بلان والأسعار الحالية قبل أي تغيير؟",
+        wa: "أهلاً بحضرتك، نرتب ميتينج سريع نراجع فيه الماستر بلان والوحدات المتاحة قبل أي تحديث للأسعار؟"
+      };
+    }
+
+    function renderLiveAI() {
+      const res = analyzeFeedback(document.getElementById("c-feedback").value);
+      document.getElementById("ai-detected-tag").textContent = res.tag;
+      document.getElementById("ai-reply-text").textContent = res.reply;
+      document.getElementById("ai-objection-q").textContent = res.objQ;
+      document.getElementById("ai-closing-q").textContent = res.closeQ;
+    }
+
+    function copyWhatsAppInvite() {
+      const res = analyzeFeedback(document.getElementById("c-feedback").value);
+      if (!res.wa) return toast("اكتب Feedback الأول");
+      navigator.clipboard?.writeText(res.wa);
+      toast("تم نسخ رسالة الواتساب");
+    }
+
+    function saveClient() {
+      const name = document.getElementById("c-name").value.trim();
+      if (!name) return toast("اكتب اسم العميل");
+      const item = {
+        id: editClientId || Date.now(),
+        name,
+        phone: document.getElementById("c-phone").value.trim(),
+        current: document.getElementById("c-current").value.trim(),
+        desired: document.getElementById("c-desired").value.trim(),
+        budget: +document.getElementById("c-budget").value || 0,
+        source: document.getElementById("c-source").value.trim(),
+        stage: document.getElementById("c-stage").value,
+        fuStatus: document.getElementById("c-followup-status").value,
+        fuDate: document.getElementById("c-followup-date").value,
+        fuTime: document.getElementById("c-followup-time").value,
+        feedback: document.getElementById("c-feedback").value.trim()
+      };
+      if (editClientId) {
+        db.clients = db.clients.map(c => c.id === editClientId ? item : c);
+        editClientId = null;
+        document.getElementById("client-form-title").textContent = "إضافة عميل جديد";
+        document.getElementById("cancel-edit-btn").classList.add("hidden");
+      } else {
+        db.clients.unshift(item);
+      }
+      saveDB();
+      ["c-name","c-phone","c-current","c-desired","c-budget","c-source","c-followup-date","c-followup-time","c-feedback"].forEach(id => document.getElementById(id).value = "");
+      renderLiveAI();
+      toast("تم حفظ العميل");
+    }
+
+    function editClient(id) {
+      const c = db.clients.find(x => x.id === id);
+      if (!c) return;
+      editClientId = id;
+      document.getElementById("client-form-title").textContent = "تعديل بيانات العميل";
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      document.getElementById("c-name").value = c.name || "";
+      document.getElementById("c-phone").value = c.phone || "";
+      document.getElementById("c-current").value = c.current || "";
+      document.getElementById("c-desired").value = c.desired || "";
+      document.getElementById("c-budget").value = c.budget || "";
+      document.getElementById("c-source").value = c.source || "";
+      document.getElementById("c-stage").value = c.stage || STAGES[0];
+      document.getElementById("c-followup-status").value = c.fuStatus || FU_STATUS[0];
+      document.getElementById("c-followup-date").value = c.fuDate || "";
+      document.getElementById("c-followup-time").value = c.fuTime || "";
+      document.getElementById("c-feedback").value = c.feedback || "";
+      renderLiveAI();
+    }
+
+    function deleteClient(id) {
+      db.clients = db.clients.filter(x => x.id !== id);
+      saveDB();
+      toast("تم حذف العميل");
+    }
+
+    function checkMissing() {
+      const fields = [
+        ["الاسم", "c-name"], ["الموبايل", "c-phone"], ["المنطقة المطلوبة", "c-desired"],
+        ["الميزانية", "c-budget"], ["ميعاد المتابعة", "c-followup-date"], ["Feedback", "c-feedback"]
+      ];
+      const missing = fields.filter(([, id]) => !document.getElementById(id).value.trim()).map(([label]) => label);
+      document.getElementById("missing-out").textContent = missing.length ? `ناقص: ${missing.join("، ")}` : "كل البيانات الأساسية مكتملة.";
+    }
+
+    function saveProject() {
+      const name = document.getElementById("p-name").value.trim();
+      const dev = document.getElementById("p-dev").value.trim();
+      if (!name || !dev) return toast("اكتب اسم المشروع والمطور");
+      const item = {
+        id: editProjId || Date.now(),
+        name, dev,
+        acreage: document.getElementById("p-acreage").value.trim(),
+        area: document.getElementById("p-area").value.trim(),
+        units: document.getElementById("p-units").value.trim(),
+        dp: document.getElementById("p-dp").value.trim(),
+        years: document.getElementById("p-years").value.trim(),
+        maint: document.getElementById("p-maint").value.trim(),
+        cashdisc: document.getElementById("p-cashdisc").value.trim(),
+        price: document.getElementById("p-price").value.trim(),
+        delivery: document.getElementById("p-delivery").value.trim(),
+        updated: document.getElementById("p-updated").value
+      };
+      if (editProjId) {
+        db.projects = db.projects.map(p => p.id === editProjId ? item : p);
+        editProjId = null;
+        document.getElementById("project-form-title").textContent = "تسجيل مشروع للمذاكرة";
+        document.getElementById("cancel-proj-edit-btn").classList.add("hidden");
+      } else {
+        db.projects.unshift(item);
+      }
+      saveDB();
+      ["p-name","p-dev","p-acreage","p-area","p-units","p-dp","p-years","p-maint","p-cashdisc","p-price","p-delivery","p-updated"].forEach(id => document.getElementById(id).value = "");
+      toast("تم حفظ المشروع");
+    }
+
+    function editProject(id) {
+      const p = db.projects.find(x => x.id === id);
+      if (!p) return;
+      editProjId = id;
+      document.getElementById("project-form-title").textContent = "تعديل المشروع";
+      document.getElementById("cancel-proj-edit-btn").classList.remove("hidden");
+      document.getElementById("p-name").value = p.name || "";
+      document.getElementById("p-dev").value = p.dev || "";
+      document.getElementById("p-acreage").value = p.acreage || "";
+      document.getElementById("p-area").value = p.area || "";
+      document.getElementById("p-units").value = p.units || "";
+      document.getElementById("p-dp").value = p.dp || "";
+      document.getElementById("p-years").value = p.years || "";
+      document.getElementById("p-maint").value = p.maint || "";
+      document.getElementById("p-cashdisc").value = p.cashdisc || "";
+      document.getElementById("p-price").value = p.price || "";
+      document.getElementById("p-delivery").value = p.delivery || "";
+      document.getElementById("p-updated").value = p.updated || "";
+    }
+
+    function deleteProject(id) {
+      db.projects = db.projects.filter(x => x.id !== id);
+      saveDB();
+      toast("تم حذف المشروع");
+    }
+
+    function calcFinance() {
+      const price = +document.getElementById("f-price").value || 0;
+      const disc = +document.getElementById("f-disc").value || 0;
+      const years = Math.max(1, +document.getElementById("f-years").value || 1);
+      const cash = price * (1 - disc / 100);
+      const monthly = price / (years * 12);
+      document.getElementById("f-out").innerHTML = `
+        <div>سعر الكاش بعد الخصم: <strong>${Math.round(cash).toLocaleString()} EGP</strong></div>
+        <div>قسط شهري تقديري: <strong>${Math.round(monthly).toLocaleString()} EGP</strong></div>
+      `;
+    }
+
+    const EXAM_Q = {
+      pricing: "عميل قالك: «الأسعار دي مبالغ فيها ومفيش منطق». إزاي تنزّله ميتينج؟",
+      family: "عميل قالك: «هشاور مراتي الأول». إيه سؤالك اللي يقرّبه للزيارة؟",
+      urgency: "عميل قالك: «مش مستعجل دلوقتي». إزاي تقفل معاه زيارة خفيفة؟"
+    };
+    function nextExam() {
+      document.getElementById("exam-q").textContent = EXAM_Q[db.weakness] || EXAM_Q.pricing;
+      document.getElementById("exam-a").value = "";
+    }
+    function gradeExam() {
+      const ans = document.getElementById("exam-a").value.trim();
+      const hasMeet = /ميتينج|زيارة|معاينة|الخميس|السبت|visit|meet/i.test(ans);
+      const hasQ = /؟|\?|إيه|ليه|أنهي|what|which/i.test(ans);
+      const score = (hasMeet ? 50 : 20) + (hasQ ? 50 : 15);
+      db.weakness = !hasMeet ? "urgency" : (!hasQ ? "family" : "pricing");
+      saveDB();
+      document.getElementById("exam-out").textContent = `النتيجة: ${score}% — ${hasMeet ? "قفل الموعد واضح." : "ركّز أكتر على قفل ميعاد زيارة."} ${hasQ ? "سؤال ذكي." : "اسأل سؤال يفتح حوار."}`;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "bs_crm_backup.json"; a.click();
+    }
+    function importJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { db = { ...defaultDB, ...JSON.parse(r.result) }; saveDB(); toast("تم الاستيراد"); };
+      r.readAsText(f);
+    }
+
+    function renderAll() {
+      document.getElementById("header-sync-dot").textContent = db.fbConfig ? "● Firebase Ready" : "● Local";
+      document.getElementById("fb-config-input").value = db.fbConfig || "";
+
+      const meetings = db.clients.filter(c => c.stage === "Meeting Booked" || c.fuStatus === "Meeting Confirmed").length;
+      const closings = db.clients.filter(c => c.stage === "Closed Won").length;
+      const kpis = [
+        { label: "Calls", val: db.clients.length, target: db.targets.calls },
+        { label: "Meetings", val: meetings, target: db.targets.meetings },
+        { label: "Closings", val: closings, target: db.targets.closings },
+        { label: "Projects", val: db.projects.length, target: 10 },
+        { label: "Focus", val: db.weakness, target: 100 }
+      ];
+      document.getElementById("kpi-rings-grid").innerHTML = kpis.map(k => `
+        <div class="crm-card text-center">
+          <div class="text-xs text-white/55">${k.label}</div>
+          <div class="text-2xl font-black mt-1">${k.val}</div>
+          <div class="text-[11px] text-white/45">Target: ${k.target}</div>
+        </div>
+      `).join("");
+
+      const maxV = Math.max(10, db.targets.calls, db.clients.length);
+      document.getElementById("activity-chart-wrap").innerHTML = `
+        <svg viewBox="0 0 600 140" class="w-full h-36">
+          <rect x="40" y="20" width="520" height="90" rx="12" fill="rgba(255,255,255,0.03)" />
+          <rect x="90" y="${110 - Math.min(80, (db.clients.length / maxV) * 80)}" width="120" height="${Math.min(80, (db.clients.length / maxV) * 80)}" rx="8" fill="#38bdf8" />
+          <rect x="250" y="${110 - Math.min(80, (meetings / Math.max(1, db.targets.meetings)) * 80)}" width="120" height="${Math.min(80, (meetings / Math.max(1, db.targets.meetings)) * 80)}" rx="8" fill="#22c55e" />
+          <rect x="410" y="${110 - Math.min(80, (closings / Math.max(1, db.targets.closings)) * 80)}" width="120" height="${Math.min(80, (closings / Math.max(1, db.targets.closings)) * 80)}" rx="8" fill="#f59e0b" />
+          <text x="150" y="130" fill="#9ca3af" font-size="11" text-anchor="middle">Leads</text>
+          <text x="310" y="130" fill="#9ca3af" font-size="11" text-anchor="middle">Meetings</text>
+          <text x="470" y="130" fill="#9ca3af" font-size="11" text-anchor="middle">Closings</text>
+        </svg>
+      `;
+
+      renderClients();
+      renderFollowUp();
+      renderProjects();
+      renderLiveAI();
+    }
+
+    function renderClients() {
+      const q = (document.getElementById("c-search").value || "").toLowerCase();
+      const st = document.getElementById("c-filter-stage").value;
+      const bg = document.getElementById("c-filter-budget").value;
+      const list = db.clients.filter(c => {
+        if (q && !`${c.name} ${c.phone} ${c.desired}`.toLowerCase().includes(q)) return false;
+        if (st && c.stage !== st) return false;
+        if (bg === "under5" && !(c.budget > 0 && c.budget < 5000000)) return false;
+        if (bg === "5to10" && !(c.budget >= 5000000 && c.budget <= 10000000)) return false;
+        if (bg === "over10" && !(c.budget > 10000000)) return false;
+        return true;
+      });
+      document.getElementById("clients-count-badge").textContent = `${list.length}`;
+      document.getElementById("clients-thead").innerHTML = `<th class="py-2 px-2">العميل</th><th class="py-2 px-2">المنطقة</th><th class="py-2 px-2">الميزانية</th><th class="py-2 px-2">المرحلة</th><th class="py-2 px-2">إجراءات</th>`;
+      document.getElementById("clients-tbody").innerHTML = list.map(c => `
+        <tr class="border-b border-white/5">
+          <td class="py-2.5 px-2 font-bold">${c.name}<div class="text-[11px] text-white/50">${c.phone || ""}</div></td>
+          <td class="py-2.5 px-2">${c.desired || "-"}</td>
+          <td class="py-2.5 px-2">${c.budget ? c.budget.toLocaleString() : "-"}</td>
+          <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full bg-white/10 text-xs">${c.stage}</span></td>
+          <td class="py-2.5 px-2 whitespace-nowrap">
+            <button type="button" onclick="editClient(${c.id})" class="text-xs text-sky-300 hover:underline me-2">تعديل</button>
+            <button type="button" onclick="deleteClient(${c.id})" class="text-xs text-red-400 hover:underline">حذف</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="py-6 text-center text-white/45">لا يوجد عملاء</td></tr>`;
+    }
+
+    function renderFollowUp() {
+      const now = new Date();
+      const overdue = db.clients.filter(c => c.fuDate && new Date(`${c.fuDate}T${c.fuTime || "00:00"}`) < now && c.fuStatus !== "Meeting Confirmed").length;
+      const confirmed = db.clients.filter(c => c.fuStatus === "Meeting Confirmed").length;
+      document.getElementById("followup-kpis").innerHTML = [
+        ["إجمالي المتابعات", db.clients.length],
+        ["متأخرين", overdue],
+        ["ميتينج مؤكد", confirmed],
+        ["بانتظار رد", db.clients.length - confirmed]
+      ].map(([l, v]) => `<div class="crm-card text-center"><div class="text-xs text-white/55">${l}</div><div class="text-2xl font-black mt-1">${v}</div></div>`).join("");
+
+      document.getElementById("followup-list").innerHTML = db.clients.map(c => {
+        const ai = analyzeFeedback(c.feedback);
+        return `
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-sm">${c.name} <span class="text-xs text-white/50">${c.phone || ""}</span></div>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/10">${c.fuStatus} · ${c.fuDate || "بدون ميعاد"}</span>
+            </div>
+            <div class="text-xs text-white/70">Feedback: ${c.feedback || "-"}</div>
+            ${ai.closeQ ? `<div class="text-xs text-green-300">${ai.closeQ}</div>` : ""}
+          </div>
+        `;
+      }).join("") || `<div class="text-center text-white/45 py-6">لا توجد متابعات</div>`;
+    }
+
+    function renderProjects() {
+      const q = (document.getElementById("p-search").value || "").toLowerCase();
+      const devs = [...new Set(db.projects.map(p => p.dev).filter(Boolean))];
+      const devSel = document.getElementById("p-filter-dev");
+      const curDev = devSel.value;
+      devSel.innerHTML = `<option value="">كل المطورين</option>` + devs.map(d => `<option value="${d}">${d}</option>`).join("");
+      devSel.value = curDev;
+
+      const list = db.projects.filter(p => {
+        if (q && !`${p.name} ${p.area} ${p.units}`.toLowerCase().includes(q)) return false;
+        if (devSel.value && p.dev !== devSel.value) return false;
+        return true;
+      });
+      document.getElementById("projects-count-badge").textContent = `${list.length}`;
+      document.getElementById("projects-grid").innerHTML = list.map(p => `
+        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-sm">${p.name} <span class="text-xs text-white/55">• ${p.dev}</span></div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="editProject(${p.id})" class="text-[11px] text-sky-300 hover:underline">تعديل</button>
+              <button type="button" onclick="deleteProject(${p.id})" class="text-[11px] text-red-400 hover:underline">حذف</button>
+            </div>
+          </div>
+          <div class="text-xs text-white/70">${p.area || "-"} | ${p.acreage ? p.acreage + " فدان" : "-"}</div>
+          <div class="text-xs text-amber-300">DP: ${p.dp || "-"} | Years: ${p.years || "-"} | Cash Disc: ${p.cashdisc || "-"}</div>
+          <div class="text-xs text-white/60">السعر: ${p.price || "-"} | الاستلام: ${p.delivery || "-"}</div>
+        </div>
+      `).join("") || `<div class="text-white/45 text-sm">لا توجد مشاريع مسجلة</div>`;
+
+      document.getElementById("compare-tbody").innerHTML = list.map(p => `
+        <tr class="border-b border-white/5">
+          <td class="py-2 px-2 font-bold">${p.name}</td>
+          <td class="py-2 px-2">${p.dev}</td>
+          <td class="py-2 px-2">${p.area || "-"}</td>
+          <td class="py-2 px-2">${p.dp || "-"} / ${p.years || "-"}</td>
+          <td class="py-2 px-2">${p.cashdisc || "-"}</td>
+          <td class="py-2 px-2">${p.price || "-"}</td>
+          <td class="py-2 px-2">${p.delivery || "-"}</td>
+        </tr>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
